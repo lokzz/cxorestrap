@@ -1014,6 +1014,23 @@ namespace Bloxstrap
         {
             const string LOG_IDENT = "Bootstrapper::UpgradeRoblox";
 
+            if (!App.LaunchSettings.BackgroundUpdaterFlag.Active && Process.GetProcessesByName(AppData.ProcessName).Length > 0)
+            {
+                var result = Frontend.ShowMessageBox(
+                    "Roblox is currently running and an update is available. Continue? Continuing will close all Roblox instances.",
+                    MessageBoxImage.Question,
+                    MessageBoxButton.YesNo,
+                    MessageBoxResult.No
+                );
+
+                if (result != MessageBoxResult.Yes)
+                {
+                    App.Logger.WriteLine(LOG_IDENT, "User declined the Roblox update");
+                    Cancel();
+                    return;
+                }
+            }
+
             Directory.CreateDirectory(Paths.Base);
             Directory.CreateDirectory(Paths.Downloads);
             Directory.CreateDirectory(Paths.Versions);
